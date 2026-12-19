@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102a43">
+<title>Payday Planner</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f3f6fa;
+  color: #172b3a;
+}
+header {
+  background: #102a43;
+  color: white;
+  padding: 28px 20px;
+  text-align: center;
+}
+header h1 { margin: 0 0 8px; font-size: 27px; }
+header p { margin: 0; color: #c9d8e5; }
+main {
+  max-width: 540px;
+  margin: 28px auto;
+  padding: 0 16px 40px;
+}
+.card {
+  background: white;
+  padding: 22px;
+  border-radius: 16px;
+  margin-bottom: 18px;
+  box-shadow: 0 3px 14px #102a4310;
+}
+h2 { font-size: 18px; margin: 0 0 16px; }
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: bold;
+  margin: 14px 0 7px;
+}
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ccd6df;
+  border-radius: 9px;
+  font-size: 17px;
+}
+input:focus {
+  outline: 2px solid #318b72;
+  border-color: transparent;
+}
+.balance {
+  background: #e8f4ef;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+}
+.balance span {
+  display: block;
+  color: #47645b;
+  font-size: 14px;
+}
+.balance strong {
+  display: block;
+  font-size: 34px;
+  margin-top: 8px;
+  color: #187653;
+}
+.balance.negative { background: #fff0ee; }
+.balance.negative strong { color: #bd382c; }
+button {
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  border-radius: 9px;
+  background: #187653;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 14px;
+}
+button.secondary {
+  background: #e8edf2;
+  color: #253b50;
+}
+.note {
+  text-align: center;
+  font-size: 12px;
+  color: #708090;
+  line-height: 1.5;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Payday Planner</h1>
+  <p>Give every dollar a purpose.</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Your paycheck</h2>
+    <label for="paycheck">Take-home pay ($)</label>
+    <input id="paycheck" type="number" min="0" step="0.01" placeholder="1800">
+  </section>
+
+  <section class="card">
+    <h2>Divide your paycheck</h2>
+
+    <label for="bills">Bills ($)</label>
+    <input id="bills" type="number" min="0" step="0.01" placeholder="0">
+
+    <label for="spending">Everyday spending ($)</label>
+    <input id="spending" type="number" min="0" step="0.01" placeholder="0">
+
+    <label for="savings">Savings ($)</label>
+    <input id="savings" type="number" min="0" step="0.01" placeholder="0">
+
+    <label for="debt">Debt payments ($)</label>
+    <input id="debt" type="number" min="0" step="0.01" placeholder="0">
+  </section>
+
+  <section class="card">
+    <h2>Your paycheck summary</h2>
+    <div class="balance" id="balance">
+      <span>Money remaining</span>
+      <strong id="remaining">$0.00</strong>
+    </div>
+    <p id="message" class="note">Enter your paycheck and allocations to get started.</p>
+    <button id="save">Save my plan</button>
+    <button class="secondary" id="reset">Clear my plan</button>
+  </section>
+
+  <p class="note">Your information is saved only in this browser on this device. No bank connection required.</p>
+</main>
+
+<script>
+const ids = ["paycheck", "bills", "spending", "savings", "debt"];
+const fields = ids.map(id => document.getElementById(id));
+
+function amount(id) {
+  const value = Number(document.getElementById(id).value);
+  return Number.isFinite(value) && value > 0 ? value : 0;
+}
+
+function calculate() {
+  const pay = amount("paycheck");
+  const allocated = ids.slice(1).reduce((sum, id) => sum + amount(id), 0);
+  const remaining = pay - allocated;
+
+  document.getElementById("remaining").textContent =
+    remaining.toLocaleString("en-US", {
+      style: "currency",
+      currency: "USD"
+    });
+
+  const balance = document.getElementById("balance");
+  const message = document.getElementById("message");
+
+  balance.classList.toggle("negative", remaining < 0);
+
+  if (pay === 0) {
+    message.textContent = "Enter your paycheck and allocations to get started.";
+  } else if (remaining < 0) {
+    message.textContent = "You're allocating more than your paycheck. Adjust your amounts.";
+  } else if (remaining === 0) {
+    message.textContent = "Every dollar has a purpose. Nice work!";
+  } else {
+    message.textContent = "You have money left to allocate.";
+  }
+}
+
+fields.forEach(field => field.addEventListener("input", calculate));
+
+document.getElementById("save").addEventListener("click", () => {
+  const plan = {};
+  ids.forEach(id => plan[id] = document.getElementById(id).value);
+  localStorage.setItem("paydayPlanner", JSON.stringify(plan));
+  alert("Your plan has been saved on this device!");
+});
+
+document.getElementById("reset").addEventListener("click", () => {
+  if (!confirm("Clear your saved plan and all entered amounts?")) return;
+  localStorage.removeItem("paydayPlanner");
+  fields.forEach(field => field.value = "");
+  calculate();
+});
+
+const saved = localStorage.getItem("paydayPlanner");
+if (saved) {
+  try {
+    const plan = JSON.parse(saved);
+    ids.forEach(id => {
+      if (typeof plan[id] === "string" || typeof plan[id] === "number") {
+        document.getElementById(id).value = plan[id];
+      }
+    });
+  } catch (error) {
+    localStorage.removeItem("paydayPlanner");
+  }
+}
+
+calculate();
+</script>
+</body>
+</html>

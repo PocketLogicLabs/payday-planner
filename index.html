@@ -342,6 +342,7 @@ function renderBills() {
 function update() {
   const pay = num("paycheck");
   const billSum = bills.reduce((s,b)=>s+b.amount,0);
+  const unpaidBills = bills.filter(b=>!b.paid).reduce((s,b)=>s+b.amount,0);
   const spending = num("spending");
   const savings = num("savings");
   const debt = num("debt");

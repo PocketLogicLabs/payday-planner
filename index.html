@@ -341,7 +341,7 @@ function renderBills() {
 }
 function update() {
   const pay = num("paycheck");
-  const billSum = bills.filter(b=>!b.paid).reduce((s,b)=>s+b.amount,0);
+  const billSum = bills.reduce((s,b)=>s+b.amount,0);
   const spending = num("spending");
   const savings = num("savings");
   const debt = num("debt");
@@ -350,8 +350,8 @@ function update() {
   const remaining = pay-allocated;
   const pct = pay>0 ? Math.min(100,allocated/pay*100) : 0;
   const days = dateDays();
+  const dailyAvailable = pay-billsum - savings - debt;
   const daily = days!==null && days>0 ? Math.max(0,remaining)/days : 0;
-
   $("heroPay").textContent=money(pay);
   $("allocated").textContent=money(allocated);
   $("remaining").textContent=money(remaining);
@@ -379,7 +379,7 @@ function update() {
   else if (remaining<0) $("safeMessage").textContent="Your allocations exceed your paycheck. Adjust your plan.";
   else if (days===null) $("safeMessage").textContent="Choose your next payday to calculate a daily allowance.";
   else if (days===0) $("safeMessage").textContent="Your next payday is today. Check your plan before spending.";
-  else $("safeMessage").textContent=money(remaining)+" remains across "+days+" days. This is a planning estimate, not a guarantee.";
+  else $("safeMessage").textContent=money(dailyAvailable)+" available for everyday spending across "+days+" days. This is a planning estimate, not a guarantee.";
 }
 ids.forEach(id=>$(id).addEventListener("input",update));
 

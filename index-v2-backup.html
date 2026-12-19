@@ -1,0 +1,448 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101c2c">
+<title>Payday Planner | Take control of payday</title>
+<style>
+:root {
+  --navy:#101c2c;
+  --navy2:#1c3045;
+  --green:#168765;
+  --green-light:#e6f5ee;
+  --bg:#f3f6f9;
+  --text:#1c2938;
+  --muted:#778596;
+  --border:#e7edf2;
+  --white:#fff;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+}
+button,input {font:inherit}
+button {cursor:pointer}
+.topbar {
+  background:var(--navy);color:white;padding:19px 5%;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.brand {font-size:21px;font-weight:800;letter-spacing:-.5px}
+.brand span {color:#55c99d}
+.topnote {font-size:12px;color:#b7c6d4}
+.container {max-width:1120px;margin:32px auto;padding:0 20px 50px}
+.welcome {margin-bottom:25px}
+.welcome h1 {font-size:28px;margin:0 0 7px;letter-spacing:-.8px}
+.welcome p {color:var(--muted);margin:0;font-size:14px}
+.grid {display:grid;grid-template-columns:1.3fr .7fr;gap:18px}
+.card {
+  background:white;border:1px solid var(--border);
+  border-radius:16px;padding:22px;
+  box-shadow:0 5px 18px rgba(16,28,44,.035);
+  margin-bottom:18px;min-width:0;
+}
+.card h2 {font-size:16px;margin:0 0 17px}
+.label {font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:7px}
+input {
+  width:100%;padding:12px;border:1px solid #dce4eb;
+  border-radius:9px;background:white;color:var(--text);
+  outline:none;min-width:0;
+}
+input:focus {border-color:var(--green);box-shadow:0 0 0 3px #16876518}
+input[type=checkbox] {width:auto;accent-color:var(--green)}
+input[type=date] {font-size:13px}
+.paybox {
+  background:linear-gradient(135deg,#12273b,#1b4350);
+  color:white;border-radius:17px;padding:24px;margin-bottom:18px;
+}
+.paybox .small {color:#b9d1d2;font-size:12px}
+.paybox .amount {font-size:37px;font-weight:800;margin:8px 0 15px;letter-spacing:-1px}
+.payrow {display:flex;gap:12px;align-items:end}
+.payrow>div {flex:1}
+.paybox input {background:#ffffff14;border-color:#ffffff35;color:white}
+.paybox input::placeholder {color:#c4d3dc}
+.stats {display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.stat {background:white;border:1px solid var(--border);border-radius:13px;padding:15px}
+.stat span {font-size:11px;color:var(--muted);display:block;margin-bottom:8px}
+.stat strong {font-size:19px;letter-spacing:-.5px}
+.green {color:var(--green)}
+.red {color:#c74b4b}
+.progress {height:9px;background:#edf1f4;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress div {height:100%;background:var(--green);width:0%;border-radius:20px;transition:width .2s}
+.breakdown {display:grid;gap:15px}
+.breakrow {display:grid;grid-template-columns:1fr auto;gap:8px;font-size:13px}
+.breakrow strong {font-size:13px}
+.track {height:7px;background:#edf1f4;border-radius:20px;overflow:hidden;grid-column:1/-1}
+.track div {height:100%;background:#68ae91;border-radius:20px}
+.fieldgrid {display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field {min-width:0}
+.field.full {grid-column:1/-1}
+.btn {
+  border:0;border-radius:9px;padding:11px 15px;
+  background:var(--green);color:white;font-weight:700;font-size:13px;
+}
+.btn:hover {filter:brightness(.95)}
+.btn.secondary {background:#edf3f5;color:#314456}
+.btn.smallbtn {padding:8px 11px;font-size:12px}
+.actions {display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.bill {
+  border:1px solid var(--border);border-radius:11px;
+  padding:13px;margin-top:10px;
+}
+.billtop {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.billname {font-weight:700;font-size:13px}
+.billmeta {font-size:11px;color:var(--muted);margin-top:5px}
+.billright {text-align:right;white-space:nowrap;font-weight:700;font-size:14px}
+.billbottom {display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.billbottom label {font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.remove {background:none;border:0;color:#b45b5b;font-size:12px;padding:5px}
+.safe {
+  background:var(--green-light);border:1px solid #d1ecde;
+  border-radius:14px;padding:19px;
+}
+.safe .big {font-size:31px;font-weight:800;color:#147651;margin:7px 0}
+.safe p {font-size:12px;color:#537567;line-height:1.5;margin:0}
+.tip {font-size:11px;color:var(--muted);line-height:1.5;margin-top:12px}
+.empty {text-align:center;padding:20px;color:var(--muted);font-size:13px}
+footer {text-align:center;color:var(--muted);font-size:11px;padding:10px}
+@media(max-width:760px) {
+ .grid {grid-template-columns:1fr}
+ .stats {grid-template-columns:1fr 1fr}
+ .stats .stat:last-child {grid-column:1/-1}
+ .container {margin-top:23px;padding:0 14px 35px}
+ .welcome h1 {font-size:24px}
+ .payrow {align-items:stretch;flex-direction:column}
+ .card {padding:17px}
+}
+@media(max-width:380px) {
+ .fieldgrid {grid-template-columns:1fr}
+ .field.full {grid-column:auto}
+ .stats {grid-template-columns:1fr}
+ .stats .stat:last-child {grid-column:auto}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Payday<span>Planner</span></div>
+  <div class="topnote">A clearer way to manage payday.</div>
+</header>
+
+<main class="container">
+  <section class="welcome">
+    <h1>Your money, under control.</h1>
+    <p>Plan your paycheck. Prepare for your bills. Know what you can spend.</p>
+  </section>
+
+  <section class="paybox">
+    <div class="small">YOUR TAKE-HOME PAYCHECK</div>
+    <div class="amount" id="heroPay">$0.00</div>
+    <div class="payrow">
+      <div>
+        <label class="label" style="color:#c4d5dc">Paycheck amount ($)</label>
+        <input id="paycheck" type="number" min="0" step="0.01" placeholder="Enter paycheck">
+      </div>
+      <div>
+        <label class="label" style="color:#c4d5dc">Next payday</label>
+        <input id="nextPayday" type="date">
+      </div>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="stat">
+      <span>Allocated</span>
+      <strong id="allocated">$0.00</strong>
+    </div>
+    <div class="stat">
+      <span>Remaining</span>
+      <strong id="remaining" class="green">$0.00</strong>
+    </div>
+    <div class="stat">
+      <span>Days until payday</span>
+      <strong id="days">—</strong>
+    </div>
+  </section>
+
+  <div class="grid">
+    <div>
+      <section class="card">
+        <h2>Paycheck allocation</h2>
+        <div class="breakdown">
+          <div class="breakrow">
+            <span>Bills</span><strong id="billTotal">$0.00</strong>
+            <div class="track"><div id="billBar"></div></div>
+          </div>
+          <div class="breakrow">
+            <span>Everyday spending</span><strong id="spendTotal">$0.00</strong>
+            <div class="track"><div id="spendBar"></div></div>
+          </div>
+          <div class="breakrow">
+            <span>Savings</span><strong id="saveTotal">$0.00</strong>
+            <div class="track"><div id="saveBar"></div></div>
+          </div>
+          <div class="breakrow">
+            <span>Debt payments</span><strong id="debtTotal">$0.00</strong>
+            <div class="track"><div id="debtBar"></div></div>
+          </div>
+        </div>
+        <div style="margin-top:20px">
+          <div class="breakrow">
+            <span>Paycheck allocated</span><strong id="percent">0%</strong>
+          </div>
+          <div class="progress"><div id="overallBar"></div></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Upcoming bills</h2>
+        <p class="tip" style="margin-top:-8px;margin-bottom:15px">Add bills you need to cover from this paycheck.</p>
+        <div id="billList"><div class="empty">No bills added yet.</div></div>
+        <div style="border-top:1px solid var(--border);margin-top:17px;padding-top:17px">
+          <div class="fieldgrid">
+            <div class="field full">
+              <label class="label" for="billName">Bill name</label>
+              <input id="billName" placeholder="e.g. Rent">
+            </div>
+            <div class="field">
+              <label class="label" for="billAmount">Amount ($)</label>
+              <input id="billAmount" type="number" min="0" step="0.01" placeholder="0.00">
+            </div>
+            <div class="field">
+              <label class="label" for="billDate">Due date</label>
+              <input id="billDate" type="date">
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn" id="addBill">+ Add bill</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Other allocations</h2>
+        <div class="fieldgrid">
+          <div class="field">
+            <label class="label" for="spending">Everyday spending ($)</label>
+            <input id="spending" type="number" min="0" step="0.01" placeholder="0">
+          </div>
+          <div class="field">
+            <label class="label" for="savings">Savings ($)</label>
+            <input id="savings" type="number" min="0" step="0.01" placeholder="0">
+          </div>
+          <div class="field full">
+            <label class="label" for="debt">Debt payments ($)</label>
+            <input id="debt" type="number" min="0" step="0.01" placeholder="0">
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div>
+      <section class="card">
+        <h2>Your safe-to-spend amount</h2>
+        <div class="safe">
+          <div class="label" style="color:#537567">AVAILABLE PER DAY</div>
+          <div class="big" id="daily">$0.00</div>
+          <p id="safeMessage">Enter your paycheck and next payday to get started.</p>
+        </div>
+        <div style="margin-top:18px">
+          <div class="breakrow"><span>Unallocated money</span><strong id="unallocated">$0.00</strong></div>
+          <div class="breakrow" style="margin-top:12px"><span>Daily allowance</span><strong id="dailySummary">$0.00</strong></div>
+        </div>
+        <p class="tip">This is a planning estimate based on the money you've entered. Keep enough aside for any bills or expenses you haven't added.</p>
+      </section>
+
+      <section class="card">
+        <h2>Plan overview</h2>
+        <div class="breakrow"><span>Your paycheck</span><strong id="overviewPay">$0.00</strong></div>
+        <div class="breakrow" style="margin-top:13px"><span>Upcoming bills</span><strong id="overviewBills">$0.00</strong></div>
+        <div class="breakrow" style="margin-top:13px"><span>Other allocations</span><strong id="overviewOther">$0.00</strong></div>
+        <div style="border-top:1px solid var(--border);margin-top:15px;padding-top:15px">
+          <div class="breakrow"><strong>Still unallocated</strong><strong id="overviewRemaining" class="green">$0.00</strong></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Your plan</h2>
+        <p class="tip" style="margin-top:-7px">Save your plan in this browser and come back to it later.</p>
+        <div class="actions">
+          <button class="btn" id="savePlan">Save my plan</button>
+          <button class="btn secondary" id="clearPlan">Clear plan</button>
+        </div>
+        <div id="saveStatus" class="tip" aria-live="polite"></div>
+      </section>
+    </div>
+  </div>
+  <footer>Payday Planner · Simple money planning, on your terms.</footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const ids = ["paycheck","nextPayday","spending","savings","debt"];
+let bills = [];
+
+function num(id) {
+  const n = Number($(id).value);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+function money(n) {
+  return n.toLocaleString("en-US",{style:"currency",currency:"USD"});
+}
+function dateDays() {
+  if (!$("nextPayday").value) return null;
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const target = new Date($("nextPayday").value + "T00:00:00");
+  return Math.max(0,Math.ceil((target-today)/86400000));
+}
+function renderBills() {
+  const list = $("billList");
+  list.innerHTML = "";
+  if (!bills.length) {
+    list.innerHTML = '<div class="empty">No bills added yet.</div>';
+    return;
+  }
+  bills.forEach((bill,index) => {
+    const item = document.createElement("div");
+    item.className = "bill";
+    const top = document.createElement("div");
+    top.className = "billtop";
+    const left = document.createElement("div");
+    const name = document.createElement("div");
+    name.className = "billname";
+    name.textContent = bill.name;
+    const meta = document.createElement("div");
+    meta.className = "billmeta";
+    meta.textContent = bill.due ? "Due " + new Date(bill.due+"T00:00:00").toLocaleDateString() : "No due date set";
+    left.append(name,meta);
+    const right = document.createElement("div");
+    right.className = "billright";
+    right.textContent = money(bill.amount);
+    top.append(left,right);
+    const bottom = document.createElement("div");
+    bottom.className = "billbottom";
+    const label = document.createElement("label");
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.checked = bill.paid;
+    check.addEventListener("change",()=>{bill.paid=check.checked;update();});
+    label.append(check,document.createTextNode(" Paid"));
+    const remove = document.createElement("button");
+    remove.className = "remove";
+    remove.textContent = "Remove";
+    remove.addEventListener("click",()=>{bills.splice(index,1);renderBills();update();});
+    bottom.append(label,remove);
+    item.append(top,bottom);
+    list.append(item);
+  });
+}
+function update() {
+  const pay = num("paycheck");
+  const billSum = bills.reduce((s,b)=>s+b.amount,0);
+  const unpaidBills = bills.filter(b=>!b.paid).reduce((s,b)=>s+b.amount,0);
+  const spending = num("spending");
+  const savings = num("savings");
+  const debt = num("debt");
+  const other = spending+savings+debt;
+  const allocated = billSum+other;
+  const remaining = pay-allocated;
+  const pct = pay>0 ? Math.min(100,allocated/pay*100) : 0;
+  const days = dateDays();
+  const dailyAvailable = pay-billSum - savings - debt;
+  const daily = days!==null && days>0 ? Math.max(0,dailyAvailable)/days : 0;
+  $("heroPay").textContent=money(pay);
+  $("allocated").textContent=money(allocated);
+  $("remaining").textContent=money(remaining);
+  $("remaining").className=remaining<0?"red":"green";
+  $("days").textContent=days===null?"—":days;
+  $("billTotal").textContent=money(billSum);
+  $("spendTotal").textContent=money(spending);
+  $("saveTotal").textContent=money(savings);
+  $("debtTotal").textContent=money(debt);
+  $("billBar").style.width=(pay>0?Math.min(100,billSum/pay*100):0)+"%";
+  $("spendBar").style.width=(pay>0?Math.min(100,spending/pay*100):0)+"%";
+  $("saveBar").style.width=(pay>0?Math.min(100,savings/pay*100):0)+"%";
+  $("debtBar").style.width=(pay>0?Math.min(100,debt/pay*100):0)+"%";
+  $("percent").textContent=Math.round(pct)+"%";
+  $("overallBar").style.width=pct+"%";
+  $("daily").textContent=money(daily);
+  $("dailySummary").textContent=money(daily);
+  $("unallocated").textContent=money(remaining);
+  $("overviewPay").textContent=money(pay);
+  $("overviewBills").textContent=money(billSum);
+  $("overviewOther").textContent=money(other);
+  $("overviewRemaining").textContent=money(remaining);
+
+  if (pay<=0) $("safeMessage").textContent="Enter your paycheck to begin planning.";
+  else if (remaining<0) $("safeMessage").textContent="Your allocations exceed your paycheck. Adjust your plan.";
+  else if (days===null) $("safeMessage").textContent="Choose your next payday to calculate a daily allowance.";
+  else if (days===0) $("safeMessage").textContent="Your next payday is today. Check your plan before spending.";
+  else $("safeMessage").textContent=money(dailyAvailable)+" available for everyday spending across "+days+" days. This is a planning estimate, not a guarantee.";
+}
+ids.forEach(id=>$(id).addEventListener("input",update));
+
+$("addBill").addEventListener("click",()=>{
+  const name=$("billName").value.trim();
+  const amount=Number($("billAmount").value);
+  if (!name || !Number.isFinite(amount) || amount<=0) {
+    alert("Enter a bill name and a valid amount.");
+    return;
+  }
+  bills.push({name,amount,due:$("billDate").value,paid:false});
+  $("billName").value="";
+  $("billAmount").value="";
+  $("billDate").value="";
+  renderBills();
+  update();
+});
+function getPlan() {
+  const plan={};
+  ids.forEach(id=>plan[id]=$(id).value);
+  plan.bills=bills;
+  return plan;
+}
+function loadPlan(plan) {
+  ids.forEach(id=>$(id).value=plan[id] ?? "");
+  bills=Array.isArray(plan.bills)?plan.bills.filter(b=>
+    b && typeof b.name==="string" && Number.isFinite(Number(b.amount)) &&
+    Number(b.amount)>=0
+  ).map(b=>({name:b.name,amount:Number(b.amount),due:b.due||"",paid:!!b.paid})):[];
+  renderBills();
+  update();
+}
+$("savePlan").addEventListener("click",()=>{
+  try {
+    localStorage.setItem("paydayPlannerV2",JSON.stringify(getPlan()));
+    $("saveStatus").textContent="Your plan has been saved on this device.";
+  } catch(e) {
+    $("saveStatus").textContent="Unable to save. Check your browser settings.";
+  }
+});
+$("clearPlan").addEventListener("click",()=>{
+  if(!confirm("Clear your current plan and saved data?"))return;
+  localStorage.removeItem("paydayPlannerV2");
+  loadPlan({bills:[]});
+  $("saveStatus").textContent="Your plan has been cleared.";
+});
+try {
+  const saved=localStorage.getItem("paydayPlannerV2");
+  if(saved) loadPlan(JSON.parse(saved));
+  else {
+    const old=localStorage.getItem("paydayPlanner");
+    if(old) {
+      const previous=JSON.parse(old);
+      $("paycheck").value=previous.paycheck||"";
+      $("spending").value=previous.spending||"";
+      $("savings").value=previous.savings||"";
+      $("debt").value=previous.debt||"";
+    }
+  }
+} catch(e) {}
+renderBills();
+update();
+</script>
+</body>
+</html>
